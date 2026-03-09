@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[]
+}
+
+model SustainabilityFilter {
+  id             Int             @id @default(autoincrement())
+  name           String          @unique
+  productFilters ProductFilter[]
+}
+
+model Product {
+  id                Int             @id @default(autoincrement())
+  name              String
+  description       String          @default("")
+  primaryCategoryId Int
+  subCategory       String?
+  createdAt         DateTime        @default(now())
+  category          Category        @relation(fields: [primaryCategoryId], references: [id])
+  productTags       ProductTag[]
+  productFilters    ProductFilter[]
+}
+
+model Tag {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  productTags ProductTag[]
+}
+
+model ProductTag {
+  productId Int
+  tagId     Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([productId, tagId])
+}
+
+model ProductFilter {
+  productId Int
+  filterId  Int
+  product   Product              @relation(fields: [productId], references: [id], onDelete: Cascade)
+  filter    SustainabilityFilter @relation(fields: [filterId], references: [id], onDelete: Cascade)
+
+  @@id([productId, filterId])
+}
